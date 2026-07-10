@@ -1,0 +1,64 @@
+نام فایل: "btc_ohlc.py"
+
+import ccxt
+import pandas as pd
+
+exchange = ccxt.binance()
+
+data = exchange.fetch_ohlcv(
+    'BTC/USDT',
+    timeframe='1w',
+    limit=100
+)
+
+df = pd.DataFrame(
+    data,
+    columns=['timestamp', 'open', 'high', 'low', 'close', 'volume']
+)
+
+df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
+
+ohlc = df[['timestamp', 'open', 'high', 'low', 'close']]
+
+print(ohlc)
+
+ohlc.to_csv('btc_weekly_100.csv', index=False)
+
+print("\nفایل btc_weekly_100.csv ذخیره شد.")
+
+نام فایل: "requirements.txt"
+
+ccxt
+pandas
+
+نام فایل: ".github/workflows/run.yml"
+
+name: BTC Weekly OHLC
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Script
+        run: python btc_ohlc.py
+
+      - name: Upload CSV
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-weekly-ohlc
+          path: btc_weekly_100.csv

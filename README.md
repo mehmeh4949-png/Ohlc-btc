@@ -1,2 +1,0 @@
-# Ohlc-btc
-Educational
